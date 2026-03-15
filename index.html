@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tebak Tebakan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-image: url('https://files.catbox.moe/nl5vcz.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .app-container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding: 0 5px;
+        }
+
+        .header h1 {
+            color: #f8f9fa;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.6);
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            font-size: 24px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        .btn-back:active {
+            transform: scale(0.9);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tombol kelas abu-abu transparan */
+        .btn-abu {
+            background: rgba(128, 128, 128, 0.3);
+            border: 2px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(5px);
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            padding: 25px;
+            border-radius: 30px;
+            width: 100%;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .btn-abu:active {
+            transform: scale(0.97);
+            background: rgba(128, 128, 128, 0.5);
+            border-color: white;
+        }
+
+        /* Grid materi (2 kolom) */
+        .materi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn-materi {
+            background: rgba(60, 60, 60, 0.5);
+            border: 2px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            padding: 18px 5px;
+            border-radius: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-materi:active {
+            background: rgba(100, 100, 100, 0.7);
+            border-color: rgba(255,255,255,0.5);
+            transform: scale(0.95);
+        }
+
+        /* Grid level */
+        .level-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .level-header h2 {
+            font-size: 24px;
+            background: rgba(0,0,0,0.4);
+            padding: 8px 20px;
+            border-radius: 40px;
+        }
+
+        .grid-level {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .level-item {
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .level-item:active {
+            transform: scale(0.9);
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Soal screen */
+        .soal-card {
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 30px 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+        }
+
+        .soal-header {
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: 18px;
+            margin-bottom: 25px;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 50px;
+        }
+
+        .soal-text {
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .pilihan-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .pilihan-item {
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50px;
+            padding: 18px 25px;
+            color: white;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .pilihan-item:active {
+            background: rgba(255,255,255,0.2);
+            transform: scale(0.98);
+        }
+
+        .pilihan-item.correct {
+            background: #2ecc71;
+            border-color: white;
+        }
+
+        .pilihan-item.wrong {
+            background: #e74c3c;
+            border-color: white;
+        }
+
+        .feedback {
+            text-align: center;
+            margin-top: 25px;
+            color: white;
+            font-size: 18px;
+            min-height: 30px;
+        }
+
+        .btn-next {
+            background: linear-gradient(145deg, #9b59b6, #8e44ad);
+            border: none;
+            border-radius: 60px;
+            padding: 18px;
+            width: 100%;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 25px;
+            box-shadow: 0 8px 0 #6c3483;
+            cursor: pointer;
+            transition: 0.1s;
+            text-transform: uppercase;
+        }
+
+        .btn-next:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #6c3483;
+        }
+
+        .btn-next:disabled {
+            opacity: 0.4;
+            transform: none;
+            box-shadow: 0 8px 0 #6c3483;
+            cursor: not-allowed;
+        }
+
+        /* Overlay gambar salah */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .overlay.active {
+            display: flex;
+        }
+
+        .overlay-content {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 20px;
+            border-radius: 40px;
+            text-align: center;
+            max-width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .wrong-img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 30px;
+            margin-bottom: 20px;
+            border: 3px solid white;
+        }
+
+        .overlay-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            box-shadow: 0 8px 0 #c0392b;
+            cursor: pointer;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .overlay-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay gambar salah -->
+    <div id="wrongOverlay" class="overlay">
+        <div class="overlay-content">
+            <img src="https://files.catbox.moe/1slpm2.jpg" alt="Jawaban Salah" class="wrong-img">
+            <button id="retryBtn" class="overlay-btn">LANJUT</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>TEBAK TEBAKAN</h1>
+            <div class="btn-back" id="backBtn">←</div>
+        </div>
+
+        <!-- LAYAR KELAS -->
+        <div id="screenKelas" class="screen active">
+            <button class="btn-abu" data-kelas="sd">SD</button>
+            <button class="btn-abu" data-kelas="smp">SMP</button>
+            <button class="btn-abu" data-kelas="smk">SMK</button>
+        </div>
+
+        <!-- LAYAR MATERI -->
+        <div id="screenMateri" class="screen">
+            <h3 style="color:white; text-align:center; margin-bottom:15px;">Pilih Materi</h3>
+            <div id="materiGrid" class="materi-grid"></div>
+        </div>
+
+        <!-- LAYAR LEVEL -->
+        <div id="screenLevel" class="screen">
+            <div class="level-header">
+                <h2 id="kelasMateriTitle">SD - Diniyah</h2>
+            </div>
+            <div id="levelGrid" class="grid-level"></div>
+        </div>
+
+        <!-- LAYAR SOAL -->
+        <div id="screenSoal" class="screen">
+            <div class="soal-card">
+                <div class="soal-header">
+                    <span id="kelasMateriLevelLabel">SD - Diniyah Level 1</span>
+                </div>
+                <div id="soalText" class="soal-text">Loading...</div>
+                <div id="pilihanContainer" class="pilihan-container"></div>
+                <div id="feedback" class="feedback"></div>
+                <button id="nextBtn" class="btn-next" disabled>LANJUT</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GENERATOR SOAL ====================
+        // Kita akan membangun database 100 soal per materi untuk setiap kelas
+        const soalDatabase = { sd: {}, smp: {}, smk: {} };
+        const daftarMateri = ["Diniyah", "IPA", "Informatika", "Senirupa", "Ski", "IPS", "Keagamaan", "MTK", "Penjasorkes", "PKN"];
+
+        // Fungsi bantuan untuk membuat angka random deterministik berdasarkan level
+        function randomSeed(level, offset) {
+            return (level * 13 + offset * 7) % 20 + 1;
+        }
+
+        // Fungsi generate soal per materi
+        function generateSoal(kelas, materi, level) {
+            // Basis template untuk setiap materi (minimal 5 template)
+            const templates = {
+                Diniyah: [
+                    { soal: "Rukun Islam yang pertama?", pilihan: ["Puasa", "Zakat", "Syahadat", "Haji"], jawaban: 2 },
+                    { soal: "Surat Al-Fatihah terdiri dari ... ayat", pilihan: ["5", "6", "7", "8"], jawaban: 2 },
+                    { soal: "Nabi yang menerima kitab Taurat?", pilihan: ["Musa", "Isa", "Daud", "Muhammad"], jawaban: 0 },
+                    { soal: "Malaikat yang bertugas meniup sangkakala?", pilihan: ["Jibril", "Mikail", "Israfil", "Izrail"], jawaban: 2 },
+                    { soal: "Shalat wajib sehari semalam berapa rakaat?", pilihan: ["17", "19", "21", "23"], jawaban: 0 }
+                ],
+                IPA: [
+                    { soal: "Hewan yang bernapas dengan paru-paru?", pilihan: ["Ikan", "Katak", "Lumba-lumba", "Cacing"], jawaban: 2 },
+                    { soal: "Planet terdekat dengan matahari?", pilihan: ["Venus", "Bumi", "Merkurius", "Mars"], jawaban: 2 },
+                    { soal: "Fotosintesis menghasilkan?", pilihan: ["Oksigen", "Karbondioksida", "Nitrogen", "Hidrogen"], jawaban: 0 },
+                    { soal: "Bagian tumbuhan yang menyerap air?", pilihan: ["Daun", "Batang", "Akar", "Bunga"], jawaban: 2 },
+                    { soal: "Alat pernapasan manusia?", pilihan: ["Paru-paru", "Insang", "Trakea", "Kulit"], jawaban: 0 }
+                ],
+                Informatika: [
+                    { soal: "Kepanjangan CPU?", pilihan: ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Core Processing Unit"], jawaban: 0 },
+                    { soal: "Software untuk mengetik?", pilihan: ["Excel", "Word", "PowerPoint", "Photoshop"], jawaban: 1 },
+                    { soal: "Sistem operasi buatan Microsoft?", pilihan: ["macOS", "Linux", "Windows", "Android"], jawaban: 2 },
+                    { soal: "Alat untuk menampilkan gambar?", pilihan: ["Monitor", "Keyboard", "Mouse", "Printer"], jawaban: 0 },
+                    { soal: "Jaringan internet nirkabel?", pilihan: ["LAN", "WLAN", "MAN", "WAN"], jawaban: 1 }
+                ],
+                Senirupa: [
+                    { soal: "Warna primer adalah?", pilihan: ["Merah, Kuning, Biru", "Merah, Hijau, Biru", "Kuning, Hijau, Ungu", "Hitam, Putih, Abu"], jawaban: 0 },
+                    { soal: "Lukisan Monalisa dibuat oleh?", pilihan: ["Van Gogh", "Leonardo da Vinci", "Picasso", "Affandi"], jawaban: 1 },
+                    { soal: "Alat untuk melukis?", pilihan: ["Kuas", "Pensil", "Penghapus", "Penggaris"], jawaban: 0 },
+                    { soal: "Seni membuat patung dari tanah liat?", pilihan: ["Seni lukis", "Seni pahat", "Seni keramik", "Seni grafis"], jawaban: 2 },
+                    { soal: "Warna sekunder campuran biru + kuning?", pilihan: ["Hijau", "Ungu", "Oranye", "Coklat"], jawaban: 0 }
+                ],
+                Ski: [
+                    { soal: "Peristiwa Isra' Mi'raj dialami nabi?", pilihan: ["Musa", "Isa", "Muhammad", "Ibrahim"], jawaban: 2 },
+                    { soal: "Khalifah pertama setelah Rasulullah?", pilihan: ["Umar", "Utsman", "Ali", "Abu Bakar"], jawaban: 3 },
+                    { soal: "Perang badar terjadi tahun?", pilihan: ["2 H", "3 H", "4 H", "5 H"], jawaban: 0 },
+                    { soal: "Tempat hijrah pertama kaum muslimin?", pilihan: ["Madinah", "Mekkah", "Habasyah", "Thaif"], jawaban: 2 },
+                    { soal: "Rasulullah lahir tahun?", pilihan: ["Gajah", "Anjing", "Kuda", "Unta"], jawaban: 0 }
+                ],
+                IPS: [
+                    { soal: "Ibukota Indonesia?", pilihan: ["Surabaya", "Bandung", "Jakarta", "Medan"], jawaban: 2 },
+                    { soal: "Benua terluas di dunia?", pilihan: ["Afrika", "Asia", "Amerika", "Eropa"], jawaban: 1 },
+                    { soal: "Mata uang Indonesia?", pilihan: ["Ringgit", "Rupiah", "Dolar", "Yen"], jawaban: 1 },
+                    { soal: "Danau terbesar di Indonesia?", pilihan: ["Toba", "Maninjau", "Singkarak", "Towuti"], jawaban: 0 },
+                    { soal: "Gunung tertinggi di Jawa?", pilihan: ["Semeru", "Merapi", "Slamet", "Lawu"], jawaban: 0 }
+                ],
+                Keagamaan: [
+                    { soal: "Kitab suci umat Islam?", pilihan: ["Al-Quran", "Injil", "Taurat", "Zabur"], jawaban: 0 },
+                    { soal: "Tempat ibadah umat Hindu?", pilihan: ["Masjid", "Gereja", "Pura", "Vihara"], jawaban: 2 },
+                    { soal: "Hari raya umat Islam?", pilihan: ["Idul Fitri", "Nyepi", "Natal", "Waisak"], jawaban: 0 },
+                    { soal: "Nabi yang membangun Ka'bah?", pilihan: ["Musa", "Ibrahim", "Daud", "Sulaiman"], jawaban: 1 },
+                    { soal: "Rukun Iman ada berapa?", pilihan: ["5", "6", "7", "8"], jawaban: 1 }
+                ],
+                MTK: [
+                    { soal: "1 + 1 = ?", pilihan: ["1", "2", "3", "4"], jawaban: 1 },
+                    { soal: "5 x 5 = ?", pilihan: ["20", "25", "30", "35"], jawaban: 1 },
+                    { soal: "12 : 3 = ?", pilihan: ["3", "4", "5", "6"], jawaban: 1 },
+                    { soal: "Luas persegi sisi 4 cm?", pilihan: ["8", "12", "16", "20"], jawaban: 2 },
+                    { soal: "Akar dari 144?", pilihan: ["10", "11", "12", "13"], jawaban: 2 }
+                ],
+                Penjasorkes: [
+                    { soal: "Induk organisasi sepak bola Indonesia?", pilihan: ["PSSI", "PBVSI", "FIBA", "FIFA"], jawaban: 0 },
+                    { soal: "Lari jarak pendek disebut?", pilihan: ["Sprint", "Maraton", "Jogging", "Lari pagi"], jawaban: 0 },
+                    { soal: "Jumlah pemain basket dalam satu tim?", pilihan: ["5", "6", "7", "8"], jawaban: 0 },
+                    { soal: "Pemanasan sebelum olahraga bertujuan?", pilihan: ["Mencegah cedera", "Melelahkan", "Membakar lemak", "Membentuk otot"], jawaban: 0 },
+                    { soal: "Olahraga yang menggunakan raket?", pilihan: ["Badminton", "Sepak bola", "Renang", "Basket"], jawaban: 0 }
+                ],
+                PKN: [
+                    { soal: "Dasar negara Indonesia?", pilihan: ["UUD 1945", "Pancasila", "Bhinneka Tunggal Ika", "Garuda Pancasila"], jawaban: 1 },
+                    { soal: "Sila pertama Pancasila?", pilihan: ["Kemanusiaan", "Persatuan", "Ketuhanan", "Keadilan"], jawaban: 2 },
+                    { soal: "Bendera Indonesia berwarna?", pilihan: ["Merah-Putih", "Biru-Putih", "Hijau-Kuning", "Hitam-Merah"], jawaban: 0 },
+                    { soal: "Hari Kemerdekaan Indonesia?", pilihan: ["17 Agustus", "21 April", "1 Juni", "10 November"], jawaban: 0 },
+                    { soal: "Lagu kebangsaan Indonesia?", pilihan: ["Indonesia Raya", "Garuda Pancasila", "Tanah Airku", "Bagimu Negeri"], jawaban: 0 }
+                ]
+            };
+
+            // Ambil template sesuai materi (case sensitive)
+            const materiKey = materi.charAt(0).toUpperCase() + materi.slice(1).toLowerCase();
+            const templateList = templates[materiKey];
+            if (!templateList) return { soal: "Soal tidak tersedia", pilihan: ["A","B","C","D"], jawaban: 0 };
+
+            // Untuk menghasilkan 100 soal berbeda, kita kombinasikan template dengan variasi level
+            // Gunakan level sebagai indeks sirkuler dan modifikasi teks
+            const tpl = templateList[(level - 1) % templateList.length];
+            const soal = { ...tpl }; // salin
+
+            // Modifikasi agar tiap level sedikit berbeda (misal tambah angka)
+            if (materiKey === "MTK") {
+                // Generate soal matematika unik
+                let a = (level * 3) % 20 + 1;
+                let b = (level * 7) % 20 + 1;
+                let op = (level % 4);
+                if (op === 0) {
+                    soal.soal = `${a} + ${b} = ?`;
+                    soal.jawaban = 1;
+                    soal.pilihan = [(a+b-1), (a+b), (a+b+1), (a+b+2)].map(x => x.toString());
+                } else if (op === 1) {
+                    if (a < b) [a, b] = [b, a];
+                    soal.soal = `${a} - ${b} = ?`;
+                    soal.jawaban = 1;
+                    soal.pilihan = [(a-b-1), (a-b), (a-b+1), (a-b+2)].map(x => x.toString());
+                } else if (op === 2) {
+                    soal.soal = `${a} x ${b} = ?`;
+                    soal.jawaban = 1;
+                    soal.pilihan = [(a*b-1), (a*b), (a*b+1), (a*b+2)].map(x => x.toString());
+                } else {
+                    let hasil = a;
+                    a = a * b;
+                    soal.soal = `${a} : ${b} = ?`;
+                    soal.jawaban = 1;
+                    soal.pilihan = [(hasil-1), hasil, (hasil+1), (hasil+2)].map(x => x.toString());
+                }
+            } else {
+                // Untuk non-MTK, ubah sedikit teks dengan menambahkan angka level
+                soal.soal = soal.soal + " (Level " + level + ")";
+            }
+            return soal;
+        }
+
+        // Bangun database 100 soal per materi
+        for (let kelas of ['sd', 'smp', 'smk']) {
+            for (let materi of daftarMateri) {
+                const materiKey = materi.toLowerCase().replace(' ', '');
+                soalDatabase[kelas][materiKey] = [];
+                for (let level = 1; level <= 100; level++) {
+                    soalDatabase[kelas][materiKey].push(generateSoal(kelas, materi, level));
+                }
+            }
+        }
+
+        // ==================== STATE ====================
+        let currentScreen = 'kelas';
+        let selectedKelas = 'sd';
+        let selectedMateri = 'diniyah';
+        let selectedLevel = 1;
+        let currentSoal = null;
+        let jawabanDipilih = false;
+        let jawabanBenar = false;
+
+        // ==================== FUNGSI ====================
+        function showScreen(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen${screen}`).classList.add('active');
+            currentScreen = screen;
+        }
+
+        // Render materi
+        function renderMateri() {
+            const grid = document.getElementById('materiGrid');
+            let html = '';
+            daftarMateri.forEach(materi => {
+                const materiKey = materi.toLowerCase().replace(' ', '');
+                html += `<div class="btn-materi" data-materi="${materiKey}">${materi}</div>`;
+            });
+            grid.innerHTML = html;
+
+            document.querySelectorAll('.btn-materi').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    selectedMateri = e.target.dataset.materi;
+                    renderLevel();
+                    showScreen('Level');
+                });
+            });
+        }
+
+        // Render grid level
+        function renderLevel() {
+            const title = document.getElementById('kelasMateriTitle');
+            const materiNama = daftarMateri.find(m => m.toLowerCase().replace(' ', '') === selectedMateri);
+            title.innerText = `${selectedKelas.toUpperCase()} - ${materiNama}`;
+
+            const grid = document.getElementById('levelGrid');
+            let html = '';
+            for (let i = 1; i <= 100; i++) {
+                html += `<div class="level-item" data-level="${i}">${i}</div>`;
+            }
+            grid.innerHTML = html;
+
+            document.querySelectorAll('.level-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    selectedLevel = parseInt(e.target.dataset.level);
+                    loadSoal();
+                    showScreen('Soal');
+                });
+            });
+        }
+
+        // Load soal berdasarkan level saat ini
+        function loadSoal() {
+            const soalArray = soalDatabase[selectedKelas][selectedMateri];
+            currentSoal = soalArray[selectedLevel - 1]; // indeks 0-based
+            jawabanDipilih = false;
+            jawabanBenar = false;
+
+            const materiNama = daftarMateri.find(m => m.toLowerCase().replace(' ', '') === selectedMateri);
+            document.getElementById('kelasMateriLevelLabel').innerText = `${selectedKelas.toUpperCase()} - ${materiNama} Level ${selectedLevel}`;
+            document.getElementById('soalText').innerText = currentSoal.soal;
+            document.getElementById('feedback').innerText = '';
+            document.getElementById('nextBtn').disabled = true;
+
+            const pilihanContainer = document.getElementById('pilihanContainer');
+            pilihanContainer.innerHTML = '';
+            currentSoal.pilihan.forEach((pil, idx) => {
+                const div = document.createElement('div');
+                div.className = 'pilihan-item';
+                div.dataset.index = idx;
+                div.innerHTML = `<span>${String.fromCharCode(65 + idx)}.</span> ${pil}`;
+                div.addEventListener('click', () => pilihJawaban(idx));
+                pilihanContainer.appendChild(div);
+            });
+
+            // Reset class
+            document.querySelectorAll('.pilihan-item').forEach(el => el.classList.remove('correct', 'wrong'));
+        }
+
+        function pilihJawaban(idx) {
+            if (jawabanDipilih) return;
+            jawabanDipilih = true;
+            const benar = (idx === currentSoal.jawaban);
+            jawabanBenar = benar;
+
+            document.querySelectorAll('.pilihan-item').forEach((el, i) => {
+                if (i === idx) {
+                    el.classList.add(benar ? 'correct' : 'wrong');
+                } else if (i === currentSoal.jawaban && !benar) {
+                    el.classList.add('correct');
+                }
+            });
+
+            const feedback = document.getElementById('feedback');
+            if (benar) {
+                feedback.innerText = '✅ Benar!';
+                document.getElementById('nextBtn').disabled = false;
+            } else {
+                feedback.innerText = '❌ Salah!';
+                // Tampilkan overlay
+                document.getElementById('wrongOverlay').classList.add('active');
+                // Jangan aktifkan tombol next, nanti di overlay
+            }
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('backBtn').addEventListener('click', () => {
+            if (currentScreen === 'Soal') {
+                showScreen('Level');
+                renderLevel();
+            } else if (currentScreen === 'Level') {
+                showScreen('Materi');
+                renderMateri();
+            } else if (currentScreen === 'Materi') {
+                showScreen('Kelas');
+            }
+        });
+
+        document.querySelectorAll('.btn-abu[data-kelas]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                selectedKelas = e.target.dataset.kelas;
+                renderMateri();
+                showScreen('Materi');
+            });
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            // Pindah ke level berikutnya jika ada
+            if (selectedLevel < 100) {
+                selectedLevel++;
+                loadSoal();
+            } else {
+                // Sudah level 100, kembali ke grid level
+                showScreen('Level');
+                renderLevel();
+            }
+        });
+
+        // Tombol LANJUT di overlay
+        document.getElementById('retryBtn').addEventListener('click', () => {
+            document.getElementById('wrongOverlay').classList.remove('active');
+            // Pindah ke level berikutnya
+            if (selectedLevel < 100) {
+                selectedLevel++;
+                loadSoal();
+            } else {
+                showScreen('Level');
+                renderLevel();
+            }
+        });
+
+        // Inisialisasi
+        showScreen('Kelas');
+    </script>
+</body>
+</html>
